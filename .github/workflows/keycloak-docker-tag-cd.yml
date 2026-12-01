@@ -38,5 +38,6 @@ jobs:
         push: true
         platforms: linux/amd64,linux/arm64
         file: Dockerfile.keycloak
+        build-args: KEYCLOAK_REGISTRY=docker.io
         tags: ${{ steps.docker-meta-data.outputs.tags }}
         labels: ${{ steps.docker-meta-data.outputs.labels }}
