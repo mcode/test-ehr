@@ -7,6 +7,10 @@
         "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
         "code": "2671075",
         "display": "Fabhalta 200 mg oral capsule"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/ndc",
+        "code": "0078-1189-20"
       }
     ],
     "text": "Fabhalta 200 mg oral capsule"

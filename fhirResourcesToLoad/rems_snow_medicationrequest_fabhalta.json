@@ -7,12 +7,25 @@
         "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
         "code": "2671075",
         "display": "Fabhalta 200 mg oral capsule"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/ndc",
+        "code": "0078-1189-20"
       }
     ],
     "text": "Fabhalta 200 mg oral capsule"
   },
   "status": "active",
   "intent": "order",
+  "authoredOn": "2026-12-01",
+  "dispenseRequest": {
+    "quantity": {
+      "value": 60,
+      "system": "http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm",
+      "code": "CAP"
+    },
+    "numberOfRepeatsAllowed": 0
+  },
   "subject": {
     "reference": "Patient/pat017",
     "display": "John Snow"
