@@ -37,6 +37,7 @@ jobs:
         context: .
         platforms: linux/amd64,linux/arm64
         file: Dockerfile.keycloak
+        build-args: KEYCLOAK_REGISTRY=docker.io
         push: true
         tags: codexrems/keycloak:latest
         labels: ${{ steps.docker-meta-data.outputs.labels }}
