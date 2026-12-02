@@ -1,0 +1,24 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "pat017-mr-fabhalta",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "2671075",
+        "display": "Fabhalta 200 mg oral capsule"
+      }
+    ],
+    "text": "Fabhalta 200 mg oral capsule"
+  },
+  "status": "active",
+  "intent": "order",
+  "subject": {
+    "reference": "Patient/pat017",
+    "display": "John Snow"
+  },
+  "requester": {
+    "reference": "Practitioner/pra1234",
+    "display": "Jane Doe"
+  }
+}

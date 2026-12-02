@@ -1,0 +1,14 @@
+{
+  "resourceType": "Medication",
+  "id": "med-fabhalta",
+  "code": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "2671075",
+        "display": "Fabhalta 200 mg oral capsule"
+      }
+    ],
+    "text": "Fabhalta 200 mg oral capsule"
+  }
+}
