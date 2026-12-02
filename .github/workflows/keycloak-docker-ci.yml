@@ -16,4 +16,4 @@ jobs:
         submodules: true
       
     - name: Test Server Docker image Builds
-      run: docker build -f Dockerfile.keycloak .
+      run: docker build --build-arg KEYCLOAK_REGISTRY=docker.io -f Dockerfile.keycloak .
