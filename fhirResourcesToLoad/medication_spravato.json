@@ -1,0 +1,19 @@
+{
+  "resourceType": "Medication",
+  "id": "med-spravato",
+  "code": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "2119387",
+        "display": "SPRAVATO 28 MG NA SPRY"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/ndc",
+        "code": "50458-028-00",
+        "display": "SPRAVATO 28 MG NA SPRY"
+      }
+    ],
+    "text": "SPRAVATO 28 MG NA SPRY"
+  }
+}

@@ -22,5 +22,22 @@
   ],
   "organization": {
     "reference": "Organization/org1234"
-  }
+  },
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "(555) 384-4444",
+      "rank": 1
+    },
+    {
+      "system": "email",
+      "value": "jane.betty@motorcitysnf.com",
+      "rank": 2
+    },
+    {
+      "system": "fax",
+      "value": "(555) 384-4445",
+      "rank": 3
+    }
+  ]
 }

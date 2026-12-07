@@ -1,5 +1,38 @@
 {
   "resourceType": "Organization",
   "id": "org1234",
-  "name": "Centers for Medicare and Medicaid Services"
+  "name": "Centers for Medicare and Medicaid Services",
+  "address": [
+    {
+      "line": [
+        "100 Good St"
+      ],
+      "city": "Bedford",
+      "state": "MA",
+      "postalCode": "01730"
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "781-555-0100"
+    },
+    {
+      "system": "fax",
+      "value": "781-555-0101"
+    }
+  ],
+  "identifier": [
+    {
+      "system": "urn:oid:2.16.840.1.113883.4.814",
+      "value": "FS0001234",
+      "period": {
+        "end": "2030-12-31"
+      }
+    },
+    {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "1234567893"
+    }
+  ]
 }

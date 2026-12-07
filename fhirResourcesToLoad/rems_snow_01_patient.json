@@ -25,5 +25,29 @@
       "system": "http://hl7.org/fhir/sid/us-medicare",
       "value": "0V843229061TB"
     }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "617-555-0170"
+    },
+    {
+      "system": "email",
+      "value": "john.snow@example.test"
+    }
+  ],
+  "communication": [
+    {
+      "language": {
+        "coding": [
+          {
+            "system": "urn:ietf:bcp:47",
+            "code": "en",
+            "display": "English"
+          }
+        ]
+      },
+      "preferred": true
+    }
   ]
 }
