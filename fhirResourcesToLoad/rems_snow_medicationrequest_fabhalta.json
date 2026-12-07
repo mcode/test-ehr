@@ -26,7 +26,7 @@
     },
     "numberOfRepeatsAllowed": 0,
     "performer": {
-      "reference": "HealthcareService/pharm0111"
+      "reference": "Organization/org-pharmacy-0111"
     }
   },
   "subject": {
