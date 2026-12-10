@@ -3,20 +3,19 @@ package ca.uhn.fhir.jpa.starter;
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.context.support.IValidationSupport;
-import ca.uhn.fhir.cql.common.provider.CqlProviderLoader;
 import ca.uhn.fhir.interceptor.api.IInterceptorBroadcaster;
 import ca.uhn.fhir.interceptor.api.IInterceptorService;
-import ca.uhn.fhir.jpa.api.config.DaoConfig;
+import ca.uhn.fhir.jpa.api.config.JpaStorageSettings;
 import ca.uhn.fhir.jpa.api.dao.DaoRegistry;
 import ca.uhn.fhir.jpa.api.dao.IFhirSystemDao;
 import ca.uhn.fhir.jpa.api.dao.IFhirResourceDao;
-import ca.uhn.fhir.jpa.binstore.BinaryStorageInterceptor;
-import ca.uhn.fhir.jpa.bulk.export.provider.BulkDataExportProvider;
+import ca.uhn.fhir.jpa.binary.interceptor.BinaryStorageInterceptor;
+import ca.uhn.fhir.batch2.jobs.export.BulkDataExportProvider;
 import ca.uhn.fhir.jpa.interceptor.CascadingDeleteInterceptor;
 import ca.uhn.fhir.jpa.packages.IPackageInstallerSvc;
 import ca.uhn.fhir.jpa.packages.PackageInstallationSpec;
 import ca.uhn.fhir.jpa.partition.PartitionManagementProvider;
-import ca.uhn.fhir.jpa.provider.GraphQLProvider;
+import ca.uhn.fhir.jpa.graphql.GraphQLProvider;
 import ca.uhn.fhir.jpa.provider.IJpaSystemProvider;
 import ca.uhn.fhir.jpa.provider.JpaCapabilityStatementProvider;
 import ca.uhn.fhir.jpa.provider.JpaConformanceProviderDstu2;
@@ -59,7 +58,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.cors.CorsConfiguration;
 
-import javax.servlet.ServletException;
+import jakarta.servlet.ServletException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -78,7 +77,7 @@ public class BaseJpaRestfulServer extends RestfulServer {
   @Autowired
   DaoRegistry daoRegistry;
   @Autowired
-  DaoConfig daoConfig;
+  JpaStorageSettings daoConfig;
   @Autowired
   ISearchParamRegistry searchParamRegistry;
   @Autowired
@@ -115,8 +114,6 @@ public class BaseJpaRestfulServer extends RestfulServer {
 
   @Autowired(required = false)
   IRepositoryValidationInterceptorFactory factory;
-  // These are set only if the features are enabled
-  private CqlProviderLoader cqlProviderLoader;
 	@Autowired
 	private IValidationSupport myValidationSupport;
 
@@ -332,8 +329,7 @@ public class BaseJpaRestfulServer extends RestfulServer {
 
 
     if (appProperties.getAllow_cascading_deletes()) {
-      CascadingDeleteInterceptor cascadingDeleteInterceptor = new CascadingDeleteInterceptor(ctx,
-        daoRegistry, interceptorBroadcaster);
+      CascadingDeleteInterceptor cascadingDeleteInterceptor = myApplicationContext.getBean(CascadingDeleteInterceptor.class);
       getInterceptorService().registerInterceptor(cascadingDeleteInterceptor);
     }
 
@@ -384,8 +380,8 @@ public class BaseJpaRestfulServer extends RestfulServer {
       registerProviders(partitionManagementProvider);
     }
 
-    if (appProperties.getClient_id_strategy() == DaoConfig.ClientIdStrategyEnum.ANY) {
-      daoConfig.setResourceServerIdStrategy(DaoConfig.IdStrategyEnum.UUID);
+    if (appProperties.getClient_id_strategy() == JpaStorageSettings.ClientIdStrategyEnum.ANY) {
+      daoConfig.setResourceServerIdStrategy(JpaStorageSettings.IdStrategyEnum.UUID);
       daoConfig.setResourceClientIdStrategy(appProperties.getClient_id_strategy());
     }
 
@@ -410,15 +406,15 @@ public class BaseJpaRestfulServer extends RestfulServer {
       daoConfig.setLastNEnabled(true);
     }
 
-    daoConfig.getModelConfig().setNormalizedQuantitySearchLevel(appProperties.getNormalized_quantity_search_level());
+    daoConfig.setNormalizedQuantitySearchLevel(appProperties.getNormalized_quantity_search_level());
 
-		daoConfig.getModelConfig().setIndexOnContainedResources(appProperties.getEnable_index_contained_resource());
+		daoConfig.setIndexOnContainedResources(appProperties.getEnable_index_contained_resource());
   }
 
   @Bean
-  private ServerConformanceR4 createConformance(RestfulServer theRestfulServer, IFhirSystemDao<Bundle, Meta> theSystemDao, DaoConfig theDaoConfig, ISearchParamRegistry theSearchParamRegistry, IValidationSupport theValidationSupport){
+  private ServerConformanceR4 createConformance(RestfulServer theRestfulServer, IFhirSystemDao<Bundle, Meta> theSystemDao, JpaStorageSettings theJpaStorageSettings, ISearchParamRegistry theSearchParamRegistry, IValidationSupport theValidationSupport){
      ServerConformanceR4 con = new ServerConformanceR4(theRestfulServer, theSystemDao,
-            theDaoConfig, theSearchParamRegistry, theValidationSupport);
+            theJpaStorageSettings, theSearchParamRegistry, theValidationSupport);
     // this isn't autowiring so force it.
     myApplicationContext.getAutowireCapableBeanFactory().autowireBean(con);
     return con;

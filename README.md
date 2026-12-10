@@ -8,8 +8,8 @@ Any compliant FHIR server can replace this server in the workflow.  This EHR ser
 
 ## Initialization
 
-1. Install [Java](https://www.oracle.com/java/technologies/downloads/) version 11 or higher.
-2. Install [gradle](https://gradle.org/) version 6.9 or higher.
+1. Install [Java](https://www.oracle.com/java/technologies/downloads/) version 17 or higher.
+2. Install [gradle](https://gradle.org/) version 8.14.7.
 3. Run `gradle bootRun`
 4. In a separate terminal tab, run `gradle loadData` to load resources.
 

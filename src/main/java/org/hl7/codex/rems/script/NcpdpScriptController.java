@@ -17,7 +17,7 @@ import ca.uhn.fhir.jpa.starter.JpaRestfulServer;
 import org.hl7.fhir.instance.model.api.IIdType;
 import ca.uhn.fhir.model.primitive.IdDt;
 import ca.uhn.fhir.rest.api.server.RequestDetails;
-import ca.uhn.fhir.jpa.partition.SystemRequestDetails;
+import ca.uhn.fhir.rest.api.server.SystemRequestDetails;
 import ca.uhn.fhir.jpa.api.dao.IFhirResourceDao;
 
 

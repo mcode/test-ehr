@@ -4,17 +4,16 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.BufferOverflowException;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import org.eclipse.jetty.http.MimeTypes;
 import org.eclipse.jetty.io.ByteBufferOutputStream;
-import org.eclipse.jetty.server.Dispatcher;
 import org.eclipse.jetty.server.Request;
+import org.eclipse.jetty.server.Response;
 import org.eclipse.jetty.server.handler.ErrorHandler;
+import org.eclipse.jetty.util.BufferUtil;
+import org.eclipse.jetty.util.Callback;
 import org.eclipse.jetty.util.StringUtil;
 
 
@@ -43,16 +42,16 @@ public class JettyConfiguration
     public class CustomJettyErrorHandler extends ErrorHandler {
 
         @Override
-        public void handle(String target, Request baseRequest,
-                           HttpServletRequest request,
-                           HttpServletResponse response)
-                throws IOException, ServletException {
+        public boolean handle(Request request, Response response, Callback callback)
+                throws IOException {
 
+            ByteBuffer buffer = BufferUtil.allocate(
+                    request.getConnectionMetaData().getHttpConfiguration().getOutputBufferSize());
 
             try {
                 // Get error message, sanitize it, just in case.
                 String message = StringUtil.sanitizeXmlString(
-                        (String) request.getAttribute(Dispatcher.ERROR_MESSAGE)
+                        (String) request.getAttribute(ErrorHandler.ERROR_MESSAGE)
                 );
 
                 // Get error code that will returned
@@ -61,27 +60,26 @@ public class JettyConfiguration
                 var charset = StandardCharsets.UTF_8;
 
                 // Get writer used
-                var buffer = baseRequest.getResponse().getHttpOutput().getBuffer();
                 var out = new ByteBufferOutputStream(buffer);
                 var writer = new PrintWriter(new OutputStreamWriter(out, charset));
 
                 // Set content type, encoding and write response
-                response.setContentType(MimeTypes.Type.TEXT_PLAIN.asString());
-                response.setCharacterEncoding(charset.name());
+                response.getHeaders().put(MimeTypes.Type.TEXT_PLAIN.getContentTypeField(charset));
                 writer.print("HTTP ERROR ");
                 writer.print(code);
                 writer.print("\nMessage: ");
                 writer.print(message);
                 writer.print("\nURI: ");
-                writer.print(request.getRequestURI());
+                writer.print(request.getHttpURI().getPath());
 
 
                 writer.flush();
             } catch (BufferOverflowException e) {
-                baseRequest.getResponse().resetContent();
+                BufferUtil.clear(buffer);
             }
 
-            baseRequest.getHttpChannel().sendResponseAndComplete();
+            response.write(true, buffer, callback);
+            return true;
         }
     }
 }
