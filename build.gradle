@@ -43,6 +43,10 @@ bootRun {
 
 ext['commons-lang3.version'] = '3.22.0'
 ext['ehcache.version'] = '2.10.9.2'
+ext['jackson-bom.version'] = '2.21.5'
+ext['jetty.version'] = '12.0.36'
+ext['spring-data-bom.version'] = '2025.0.12'
+ext['spring-framework.version'] = '6.2.19'
 ext['thymeleaf.version'] = '3.1.5.RELEASE'
 ext['kotlin.version'] = '2.3.10'
 ext['kotlin-serialization.version'] = '1.9.0'
@@ -96,9 +100,6 @@ dependencies {
     implementation 'org.yaml:snakeyaml'
 
     implementation 'org.ebaysf.web:cors-filter:1.0.1'
-    implementation 'org.apache.derby:derby:10.14.2.0'
-    implementation 'org.apache.derby:derbynet:10.14.2.0'
-    implementation 'org.apache.derby:derbyclient:10.14.2.0'
 
     testImplementation 'org.eclipse.jetty.ee10:jetty-ee10-servlets'
     testImplementation 'org.eclipse.jetty.ee10:jetty-ee10-servlet'
