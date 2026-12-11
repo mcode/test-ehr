@@ -1,7 +1,7 @@
 package org.hl7.codex.rems.script;
 
-import javax.xml.bind.annotation.XmlAttribute;
-import javax.xml.bind.annotation.XmlValue;
+import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlValue;
 
 public class Tag {
     @XmlAttribute(name="Qualifier")

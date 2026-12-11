@@ -1,7 +1,6 @@
-FROM eclipse-temurin:11-jdk-ubi9-minimal
+FROM eclipse-temurin:17-jdk-ubi9-minimal
 
-# Keep the compatible Gradle release on an updated Java 11 base.
-COPY --from=gradle:6.9.4-jdk11-ubi9 /opt/gradle /opt/gradle
+COPY --from=gradle:8.14.7-jdk17-ubi9 /opt/gradle /opt/gradle
 ENV GRADLE_HOME=/opt/gradle
 ENV PATH="${GRADLE_HOME}/bin:${PATH}"
 

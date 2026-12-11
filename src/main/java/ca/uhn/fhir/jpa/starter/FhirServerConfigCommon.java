@@ -1,32 +1,38 @@
 package ca.uhn.fhir.jpa.starter;
 
-import ca.uhn.fhir.jpa.api.config.DaoConfig;
-import ca.uhn.fhir.jpa.binstore.DatabaseBlobBinaryStorageSvcImpl;
-import ca.uhn.fhir.jpa.binstore.IBinaryStorageSvc;
+import ca.uhn.fhir.batch2.jobs.config.Batch2JobsConfig;
+import ca.uhn.fhir.jpa.api.config.JpaStorageSettings;
+import ca.uhn.fhir.jpa.api.config.ThreadPoolFactoryConfig;
+import ca.uhn.fhir.jpa.batch2.JpaBatch2Config;
+import ca.uhn.fhir.jpa.binstore.DatabaseBinaryContentStorageSvcImpl;
+import ca.uhn.fhir.jpa.binary.api.IBinaryStorageSvc;
 import ca.uhn.fhir.jpa.config.HibernatePropertiesProvider;
 import ca.uhn.fhir.jpa.model.config.PartitionSettings;
 import ca.uhn.fhir.jpa.model.config.PartitionSettings.CrossPartitionReferenceMode;
-import ca.uhn.fhir.jpa.model.entity.ModelConfig;
-import ca.uhn.fhir.jpa.subscription.channel.subscription.SubscriptionDeliveryHandlerFactory;
+import ca.uhn.fhir.jpa.model.entity.StorageSettings;
+import ca.uhn.fhir.jpa.model.config.SubscriptionSettings;
 import ca.uhn.fhir.jpa.subscription.match.deliver.email.IEmailSender;
-import ca.uhn.fhir.jpa.subscription.match.deliver.email.JavaMailEmailSender;
+import org.simplejavamail.api.mailer.Mailer;
+import org.simplejavamail.api.mailer.config.TransportStrategy;
+import org.simplejavamail.mailer.MailerBuilder;
 import com.google.common.base.Strings;
 import org.hl7.fhir.dstu2.model.Subscription;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Primary;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-import java.util.Optional;
 
 /**
  * This is the primary configuration file for the example server
  */
 @Configuration
 @EnableTransactionManagement
+@Import({ThreadPoolFactoryConfig.class, JpaBatch2Config.class, Batch2JobsConfig.class})
 public class FhirServerConfigCommon {
 
   private static final org.slf4j.Logger ourLog = org.slf4j.LoggerFactory.getLogger(FhirServerConfigCommon.class);
@@ -70,52 +76,37 @@ public class FhirServerConfigCommon {
   /**
    * Configure FHIR properties around the the JPA server via this bean
    */
-  @Bean()
-  public DaoConfig daoConfig(AppProperties appProperties) {
-    DaoConfig retVal = new DaoConfig();
+  @Bean(name = {"jpaStorageSettings", "daoConfig", "modelConfig"})
+  public JpaStorageSettings jpaStorageSettings(AppProperties appProperties) {
+    JpaStorageSettings storageSettings = new JpaStorageSettings();
 
-    retVal.setIndexMissingFields(appProperties.getEnable_index_missing_fields() ? DaoConfig.IndexEnabledEnum.ENABLED : DaoConfig.IndexEnabledEnum.DISABLED);
-    retVal.setAutoCreatePlaceholderReferenceTargets(appProperties.getAuto_create_placeholder_reference_targets());
-    retVal.setEnforceReferentialIntegrityOnWrite(appProperties.getEnforce_referential_integrity_on_write());
-    retVal.setEnforceReferentialIntegrityOnDelete(appProperties.getEnforce_referential_integrity_on_delete());
-    retVal.setAllowContainsSearches(appProperties.getAllow_contains_searches());
-    retVal.setAllowMultipleDelete(appProperties.getAllow_multiple_delete());
-    retVal.setAllowExternalReferences(appProperties.getAllow_external_references());
-    retVal.setExpungeEnabled(appProperties.getExpunge_enabled());
-    if(appProperties.getSubscription() != null && appProperties.getSubscription().getEmail() != null)
-      retVal.setEmailFromAddress(appProperties.getSubscription().getEmail().getFrom());
+    storageSettings.setIndexMissingFields(appProperties.getEnable_index_missing_fields() ? StorageSettings.IndexEnabledEnum.ENABLED : StorageSettings.IndexEnabledEnum.DISABLED);
+    storageSettings.setAutoCreatePlaceholderReferenceTargets(appProperties.getAuto_create_placeholder_reference_targets());
+    storageSettings.setEnforceReferentialIntegrityOnWrite(appProperties.getEnforce_referential_integrity_on_write());
+    storageSettings.setEnforceReferentialIntegrityOnDelete(appProperties.getEnforce_referential_integrity_on_delete());
+    storageSettings.setAllowContainsSearches(appProperties.getAllow_contains_searches());
+    storageSettings.setAllowMultipleDelete(appProperties.getAllow_multiple_delete());
+    storageSettings.setAllowExternalReferences(appProperties.getAllow_external_references());
+    storageSettings.setExpungeEnabled(appProperties.getExpunge_enabled());
 
     Integer maxFetchSize =  appProperties.getMax_page_size();
-    retVal.setFetchSizeDefaultMaximum(maxFetchSize);
+    storageSettings.setFetchSizeDefaultMaximum(maxFetchSize);
     ourLog.info("Server configured to have a maximum fetch size of " + (maxFetchSize == Integer.MAX_VALUE ? "'unlimited'" : maxFetchSize));
 
     Long reuseCachedSearchResultsMillis = appProperties.getReuse_cached_search_results_millis();
-    retVal.setReuseCachedSearchResultsForMillis(reuseCachedSearchResultsMillis);
+    storageSettings.setReuseCachedSearchResultsForMillis(reuseCachedSearchResultsMillis);
     ourLog.info("Server configured to cache search results for {} milliseconds", reuseCachedSearchResultsMillis);
 
 
     Long retainCachedSearchesMinutes = appProperties.getRetain_cached_searches_mins();
-    retVal.setExpireSearchResultsAfterMillis(retainCachedSearchesMinutes * 60 * 1000);
+    storageSettings.setExpireSearchResultsAfterMillis(retainCachedSearchesMinutes * 60 * 1000);
 
-    if(appProperties.getSubscription() != null) {
-      // Subscriptions are enabled by channel type
-      if (appProperties.getSubscription().getResthook_enabled()) {
-        ourLog.info("Enabling REST-hook subscriptions");
-        retVal.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.RESTHOOK);
-      }
-      if (appProperties.getSubscription().getEmail() != null) {
-        ourLog.info("Enabling email subscriptions");
-        retVal.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.EMAIL);
-      }
-      if (appProperties.getSubscription().getWebsocket_enabled()) {
-        ourLog.info("Enabling websocket subscriptions");
-        retVal.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.WEBSOCKET);
-      }
-    }
+    storageSettings.setFilterParameterEnabled(appProperties.getFilter_search_enabled());
+    storageSettings.setDefaultSearchParamsCanBeOverridden(appProperties.getAllow_override_default_search_params());
+    storageSettings.setNormalizedQuantitySearchLevel(appProperties.getNormalized_quantity_search_level());
+    storageSettings.setIndexOnContainedResources(appProperties.getEnable_index_contained_resource());
 
-    retVal.setFilterParameterEnabled(appProperties.getFilter_search_enabled());
-
-    return retVal;
+    return storageSettings;
   }
 
   @Bean
@@ -149,27 +140,25 @@ public class FhirServerConfigCommon {
   }
 
   @Bean
-  public ModelConfig modelConfig(AppProperties appProperties) {
-    ModelConfig modelConfig = new ModelConfig();
-    modelConfig.setAllowContainsSearches(appProperties.getAllow_contains_searches());
-    modelConfig.setAllowExternalReferences(appProperties.getAllow_external_references());
-    modelConfig.setDefaultSearchParamsCanBeOverridden(appProperties.getAllow_override_default_search_params());
-    if(appProperties.getSubscription() != null && appProperties.getSubscription().getEmail() != null)
-      modelConfig.setEmailFromAddress(appProperties.getSubscription().getEmail().getFrom());
-
-    // You can enable these if you want to support Subscriptions from your server
-    if (appProperties.getSubscription() != null && appProperties.getSubscription().getResthook_enabled() != null) {
-      modelConfig.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.RESTHOOK);
+  public SubscriptionSettings subscriptionSettings(AppProperties appProperties) {
+    SubscriptionSettings settings = new SubscriptionSettings();
+    AppProperties.Subscription subscription = appProperties.getSubscription();
+    if (subscription != null) {
+      if (subscription.getResthook_enabled()) {
+        settings.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.RESTHOOK);
+      }
+      if (subscription.getEmail() != null) {
+        settings.setEmailFromAddress(subscription.getEmail().getFrom());
+        settings.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.EMAIL);
+      }
+      if (subscription.getWebsocket_enabled()) {
+        settings.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.WEBSOCKET);
+      }
     }
-
-    if (appProperties.getSubscription()  != null && appProperties.getSubscription().getEmail() != null) {
-      modelConfig.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.EMAIL);
+    if (appProperties.getMdm_enabled()) {
+      settings.addSupportedSubscriptionType(Subscription.SubscriptionChannelType.MESSAGE);
     }
-
-    modelConfig.setNormalizedQuantitySearchLevel(appProperties.getNormalized_quantity_search_level());
-    
-    modelConfig.setIndexOnContainedResources(appProperties.getEnable_index_contained_resource());
-    return modelConfig;
+    return settings;
   }
 
   /**
@@ -193,7 +182,7 @@ public class FhirServerConfigCommon {
   @Lazy
   @Bean
   public IBinaryStorageSvc binaryStorageSvc(AppProperties appProperties) {
-    DatabaseBlobBinaryStorageSvcImpl binaryStorageSvc = new DatabaseBlobBinaryStorageSvcImpl();
+    DatabaseBinaryContentStorageSvcImpl binaryStorageSvc = new DatabaseBinaryContentStorageSvcImpl();
 
     if (appProperties.getMax_binary_size() != null) {
       binaryStorageSvc.setMaximumBinarySize(appProperties.getMax_binary_size());
@@ -202,27 +191,20 @@ public class FhirServerConfigCommon {
     return binaryStorageSvc;
   }
 
-  @Bean()
-  public IEmailSender emailSender(AppProperties appProperties, Optional<SubscriptionDeliveryHandlerFactory> subscriptionDeliveryHandlerFactory) {
+  @Bean
+  public IEmailSender emailSender(AppProperties appProperties) {
     if (appProperties.getSubscription() != null && appProperties.getSubscription().getEmail() != null) {
-      JavaMailEmailSender retVal = new JavaMailEmailSender();
-
       AppProperties.Subscription.Email email = appProperties.getSubscription().getEmail();
-      retVal.setSmtpServerHostname(email.getHost());
-      retVal.setSmtpServerPort(email.getPort());
-      retVal.setSmtpServerUsername(email.getUsername());
-      retVal.setSmtpServerPassword(email.getPassword());
-      retVal.setAuth(email.getAuth());
-      retVal.setStartTlsEnable(email.getStartTlsEnable());
-      retVal.setStartTlsRequired(email.getStartTlsRequired());
-      retVal.setQuitWait(email.getQuitWait());
-
-      if(subscriptionDeliveryHandlerFactory.isPresent())
-       subscriptionDeliveryHandlerFactory.get().setEmailSender(retVal);
-
-      return retVal;
+      Mailer mailer = MailerBuilder
+        .withSMTPServer(email.getHost(), email.getPort(), email.getUsername(), email.getPassword())
+        .withTransportStrategy(TransportStrategy.SMTP)
+        .withProperty("mail.smtp.auth", email.getAuth())
+        .withProperty("mail.smtp.starttls.enable", email.getStartTlsEnable())
+        .withProperty("mail.smtp.starttls.required", email.getStartTlsRequired())
+        .withProperty("mail.smtp.quitwait", email.getQuitWait())
+        .buildMailer();
+      return details -> mailer.sendMail(details.toEmail(), false);
     }
-
-    return null;
+    return details -> { throw new IllegalStateException("Email subscriptions are not configured"); };
   }
 }
