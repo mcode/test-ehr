@@ -1,6 +1,6 @@
 buildscript {
     ext {
-        springBootVersion = '2.4.1'
+        springBootVersion = '3.5.14'
     }
     repositories {
         mavenCentral()
@@ -27,6 +27,7 @@ repositories {
     mavenLocal()
     maven {
         url = uri('https://oss.sonatype.org/content/repositories/snapshots/')
+        mavenContent { snapshotsOnly() }
     }
 
     maven {
@@ -40,19 +41,20 @@ bootRun {
     }
 }
 
-ext['tomcat.version'] = '9.0.78'
-ext['logback.version'] = '1.2.13'
-ext['spring-framework.version'] = '5.3.39'
-ext['jetty.version'] = '9.4.58.v20250814'
 ext['commons-lang3.version'] = '3.22.0'
-ext['hibernate-validator.version'] = '6.2.6.Final'
-ext['glassfish-el.version'] = '3.0.4'
 ext['ehcache.version'] = '2.10.9.2'
+ext['jackson-bom.version'] = '2.21.5'
+ext['jetty.version'] = '12.0.36'
+ext['spring-data-bom.version'] = '2025.0.12'
+ext['spring-framework.version'] = '6.2.19'
 ext['thymeleaf.version'] = '3.1.5.RELEASE'
-ext['gson.version'] = '2.8.9'
+ext['kotlin.version'] = '2.3.10'
+ext['kotlin-serialization.version'] = '1.9.0'
 
 dependencies {
+    implementation platform('ca.uhn.hapi.fhir:hapi-fhir-bom:8.10.3')
     constraints {
+        implementation 'ca.uhn.hapi.fhir:org.hl7.fhir.validation:6.9.4'
         implementation 'commons-beanutils:commons-beanutils:1.11.0'
         implementation 'org.apache.commons:commons-text:1.15.0'
         implementation 'org.codehaus.jettison:jettison:1.5.7'
@@ -64,16 +66,16 @@ dependencies {
     implementation "io.github.http-builder-ng:http-builder-ng-core:1.0.3"
     developmentOnly("org.springframework.boot:spring-boot-devtools")
 
-    implementation 'org.eclipse.jetty.websocket:websocket-api'
-    implementation 'org.eclipse.jetty.websocket:websocket-client'
+    implementation 'org.eclipse.jetty.websocket:jetty-websocket-jetty-api'
+    implementation 'org.eclipse.jetty.websocket:jetty-websocket-jetty-client'
     implementation 'mysql:mysql-connector-java:8.0.11'
     implementation 'org.postgresql:postgresql:42.7.14'
     implementation 'com.sun.mail:javax.mail:1.6.1'
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-base:5.4.0'
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-jpaserver-base:5.4.0'
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-jpaserver-cql:5.4.0'
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-jpaserver-mdm:5.4.0'
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-testpage-overlay:5.4.0'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-base:8.10.3'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-jpaserver-base:8.10.3'
+    implementation 'org.opencds.cqf.fhir:cqf-fhir-cr-hapi:4.9.0'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-jpaserver-mdm:8.10.3'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-testpage-overlay:8.10.3'
     implementation('org.springframework.boot:spring-boot-starter-data-jpa')
     implementation ('org.springframework.boot:spring-boot-starter-web'){
         exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
@@ -86,7 +88,7 @@ dependencies {
 
     implementation 'org.springframework:spring-jdbc'
     implementation 'org.apache.commons:commons-dbcp2:2.7.0'
-    implementation 'com.h2database:h2:1.4.200'
+    implementation 'com.h2database:h2:2.3.232'
     implementation 'org.webjars:bootstrap:3.4.1'
     implementation 'org.webjars:Eonasdan-bootstrap-datetimepicker:4.17.43'
     implementation 'org.webjars:font-awesome:5.8.2'
@@ -95,32 +97,29 @@ dependencies {
     implementation 'org.webjars:select2:4.0.3'
     implementation 'org.webjars.bower:jquery:3.3.1'
     implementation 'org.webjars.bower:moment:2.15.1'
-    implementation 'org.yaml:snakeyaml:1.28'
+    implementation 'org.yaml:snakeyaml'
 
     implementation 'org.ebaysf.web:cors-filter:1.0.1'
-    implementation 'org.apache.derby:derby:10.14.2.0'
-    implementation 'org.apache.derby:derbynet:10.14.2.0'
-    implementation 'org.apache.derby:derbyclient:10.14.2.0'
 
-    testImplementation 'org.eclipse.jetty:jetty-servlets'
-    testImplementation 'org.eclipse.jetty:jetty-servlet'
-    testImplementation 'org.eclipse.jetty.websocket:websocket-server'
+    testImplementation 'org.eclipse.jetty.ee10:jetty-ee10-servlets'
+    testImplementation 'org.eclipse.jetty.ee10:jetty-ee10-servlet'
+    testImplementation 'org.eclipse.jetty.websocket:jetty-websocket-jetty-server'
     testImplementation 'org.eclipse.jetty:jetty-server'
     testImplementation 'org.eclipse.jetty:jetty-util'
-    testImplementation 'org.eclipse.jetty:jetty-webapp'
-    testImplementation 'ca.uhn.hapi.fhir:hapi-fhir-test-utilities:4.2.0'
+    testImplementation 'org.eclipse.jetty.ee10:jetty-ee10-webapp'
+    testImplementation 'ca.uhn.hapi.fhir:hapi-fhir-test-utilities:8.10.3'
+    testImplementation 'com.tngtech.archunit:archunit:1.5.1'
     testImplementation 'junit:junit:4.12'
     testImplementation 'org.hamcrest:java-hamcrest:2.0.0.0'
     testImplementation 'org.mockito:mockito-core:3.2.0'
     //implementation 'ca.uhn.hapi.fhir:hapi-fhir-testpage-overlay:4.2.0:war'
-    implementation 'ca.uhn.hapi.fhir:hapi-fhir-testpage-overlay:4.2.0:classes'
+    implementation 'ca.uhn.hapi.fhir:hapi-fhir-testpage-overlay:8.10.3:classes'
 //    providedImplementation 'javax.servlet:javax.servlet-api:3.1.0'
    // implementation group:'org.apache.tomcat', name:'tomcat-juli', version:property('tomcat.version')
-    implementation 'javax.interceptor:javax.interceptor-api:1.2.2'
+    implementation 'jakarta.interceptor:jakarta.interceptor-api'
 
-    implementation 'javax.xml.bind:jaxb-api:2.3.0'
-    implementation 'com.sun.xml.bind:jaxb-core:2.3.0'
-    implementation 'com.sun.xml.bind:jaxb-impl:2.3.0'
+    implementation 'jakarta.xml.bind:jakarta.xml.bind-api'
+    implementation 'org.glassfish.jaxb:jaxb-runtime'
 }
 
 // To specify folder use -Dfhir_dir=<path>

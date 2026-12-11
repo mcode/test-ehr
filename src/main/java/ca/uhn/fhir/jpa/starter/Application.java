@@ -10,6 +10,8 @@ import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration;
+import org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration;
+import org.springframework.boot.autoconfigure.thymeleaf.ThymeleafAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
@@ -22,12 +24,19 @@ import org.springframework.web.servlet.DispatcherServlet;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import javax.annotation.PostConstruct;
-
-@ServletComponentScan(basePackageClasses = {
-  JpaRestfulServer.class})
-@SpringBootApplication(exclude = {ElasticsearchRestClientAutoConfiguration.class})
-@Import({SubscriptionSubmitterConfig.class, SubscriptionProcessorConfig.class, SubscriptionChannelConfig.class, WebsocketDispatcherConfig.class})
+@ServletComponentScan(basePackageClasses = {JpaRestfulServer.class})
+@SpringBootApplication(
+    exclude = {
+      ElasticsearchRestClientAutoConfiguration.class,
+      ThymeleafAutoConfiguration.class,
+      QuartzAutoConfiguration.class
+    })
+@Import({
+  SubscriptionSubmitterConfig.class,
+  SubscriptionProcessorConfig.class,
+  SubscriptionChannelConfig.class,
+  WebsocketDispatcherConfig.class
+})
 public class Application extends SpringBootServletInitializer {
 
   @Autowired
@@ -53,15 +62,13 @@ public class Application extends SpringBootServletInitializer {
 
   @Bean
   @Conditional(OnEitherVersion.class)
-  public ServletRegistrationBean hapiServletRegistration() {
-    ServletRegistrationBean servletRegistrationBean = new ServletRegistrationBean();
-    JpaRestfulServer jpaRestfulServer = new JpaRestfulServer();
-    beanFactory.autowireBean(jpaRestfulServer);
-    servletRegistrationBean.setServlet(jpaRestfulServer);
-    servletRegistrationBean.addUrlMappings("/test-ehr/r4/*");
-    servletRegistrationBean.setLoadOnStartup(1);
+  public ServletRegistrationBean<JpaRestfulServer> hapiServletRegistration(
+      JpaRestfulServer jpaRestfulServer) {
+    ServletRegistrationBean<JpaRestfulServer> registration =
+        new ServletRegistrationBean<>(jpaRestfulServer, "/test-ehr/r4/*");
+    registration.setLoadOnStartup(1);
 
-    return servletRegistrationBean;
+    return registration;
   }
 
   @Bean
@@ -97,13 +104,14 @@ public class Application extends SpringBootServletInitializer {
   }
 
   @Bean
-  @PostConstruct
   public WebMvcConfigurer corsConfigurer() {
     return new WebMvcConfigurer() {
       @Override
       public void addCorsMappings(CorsRegistry registry) {
-//        registry.addMapping("/*").allowedOrigins("*");
-        registry.addMapping("/*/**").allowedOrigins(String.join(", ", appProperties.getCors().getAllowed_origin()));
+        //        registry.addMapping("/*").allowedOrigins("*");
+        registry
+            .addMapping("/*/**")
+            .allowedOrigins(String.join(", ", appProperties.getCors().getAllowed_origin()));
       }
     };
   }

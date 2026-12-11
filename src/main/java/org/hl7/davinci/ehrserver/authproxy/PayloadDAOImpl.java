@@ -6,14 +6,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.sql.DataSource;
 
-import java.io.File;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 public class PayloadDAOImpl implements PayloadDAO {
@@ -27,23 +22,17 @@ public class PayloadDAOImpl implements PayloadDAO {
 
 
   @PostConstruct
-  public void setJdbcTemplate() throws SQLException {
-    System.setProperty("derby.stream.error.file", new File("logs/derby.log").getAbsolutePath());
+  public void setJdbcTemplate() {
     jdbcTemplate = new JdbcTemplate(dataSource);
-    String dbUrl = "jdbc:derby:directory:target/jpaserver_derby_files;create=true";
-    Connection conn = DriverManager.getConnection(dbUrl);
-    // create table
-    Statement stmt = conn.createStatement();
     try {
-      jdbcTemplate.execute("Create table appcontext (launchId varchar(255) primary key, launchUrl varchar(212) NOT NULL, patient varchar(128) NOT NULL, appContext varchar(MAX), launchCode varchar(512), redirectUri varchar(512))");
+      jdbcTemplate.execute("Create table appcontext (launchId varchar(255) primary key, launchUrl varchar(212) NOT NULL, patient varchar(128) NOT NULL, appContext clob, launchCode varchar(512), redirectUri varchar(512))");
 
       logger.info("PayloadDAOImpl: AppContext table created in database");
 
     } catch (Exception e) {
       System.out.println(e);
-      logger.info("PayloadDAOImpl: AppContext table already exists, closing connection to database");
+      logger.info("PayloadDAOImpl: AppContext table already exists");
     }
-    conn.close();
   }
 
 
