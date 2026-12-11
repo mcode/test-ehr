@@ -9,11 +9,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import jakarta.annotation.PostConstruct;
 import javax.sql.DataSource;
 
-import java.io.File;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.List;
 
 public class KeyDAOImpl implements KeyDAO {
@@ -27,22 +22,16 @@ public class KeyDAOImpl implements KeyDAO {
 
 
   @PostConstruct
-  public void setJdbcTemplate() throws SQLException {
-    System.setProperty("derby.stream.error.file", new File("logs/derby.log").getAbsolutePath());
+  public void setJdbcTemplate() {
     jdbcTemplate = new JdbcTemplate(dataSource);
-    String dbUrl = "jdbc:derby:directory:target/jpaserver_derby_files;create=true";
-    Connection conn = DriverManager.getConnection(dbUrl);
-    // create table
-    Statement stmt = conn.createStatement();
     try {
       jdbcTemplate.execute("Create table publickeys (id varchar(255) primary key, e varchar(10) NOT NULL, n varchar(400) NOT NULL, kty varchar(10) NOT NULL)");
       logger.info("KeyDAOImpl: Public Key table created in database");
 
     } catch (Exception e) {
       System.out.println(e);
-      logger.info("KeyDAOImpl: Public Key table already exists, closing connection to database");
+      logger.info("KeyDAOImpl: Public Key table already exists");
     }
-    conn.close();
   }
 
 
