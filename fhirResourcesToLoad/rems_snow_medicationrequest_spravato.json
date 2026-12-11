@@ -1,0 +1,54 @@
+{
+  "resourceType": "MedicationRequest",
+  "id": "pat017-mr-spravato",
+  "medicationCodeableConcept": {
+    "coding": [
+      {
+        "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+        "code": "2119387",
+        "display": "SPRAVATO 28 MG NA SPRY"
+      },
+      {
+        "system": "http://hl7.org/fhir/sid/ndc",
+        "code": "50458-028-00",
+        "display": "SPRAVATO 28 MG NA SPRY"
+      }
+    ],
+    "text": "SPRAVATO 28 MG NA SPRY"
+  },
+  "status": "active",
+  "intent": "order",
+  "authoredOn": "2026-12-01",
+  "dispenseRequest": {
+    "quantity": {
+      "value": 2,
+      "unit": "device"
+    },
+    "numberOfRepeatsAllowed": 0,
+    "performer": {
+      "reference": "Organization/org-pharmacy-0111"
+    }
+  },
+  "subject": {
+    "reference": "Patient/pat017",
+    "display": "John Snow"
+  },
+  "requester": {
+    "reference": "Practitioner/pra1234",
+    "display": "Jane Doe"
+  },
+  "dosageInstruction": [
+    {
+      "doseAndRate": [
+        {
+          "doseQuantity": {
+            "value": 56,
+            "unit": "mg",
+            "system": "http://unitsofmeasure.org",
+            "code": "mg"
+          }
+        }
+      ]
+    }
+  ]
+}

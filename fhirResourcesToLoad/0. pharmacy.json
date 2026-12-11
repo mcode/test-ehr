@@ -22,7 +22,8 @@
           "code": "64",
           "display": "Pharmacy"
         }
-      ]
+      ],
+      "text": "Community/Retail Pharmacy"
     }
   ],
   "location": [
@@ -30,5 +31,35 @@
       "reference": "Location/pharm-location-001",
       "display": "123 Main Street, Boston, MA 02134"
     }
-  ]
+  ],
+  "identifier": [
+    {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "1837247346"
+    },
+    {
+      "system": "http://hl7.org/fhir/sid/us-ncpdp",
+      "value": "838283882"
+    },
+    {
+      "system": "urn:oid:2.16.840.1.113883.4.814",
+      "value": "FP0000111",
+      "period": {
+        "end": "2030-12-31"
+      }
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "617-555-0111"
+    },
+    {
+      "system": "fax",
+      "value": "617-555-0112"
+    }
+  ],
+  "providedBy": {
+    "reference": "Organization/org-pharmacy-0111"
+  }
 }

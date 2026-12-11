@@ -22,6 +22,13 @@
       },
       "system": "http://michigan.gov/medical-license",
       "value": "MI4804444444"
+    },
+    {
+      "system": "urn:oid:2.16.840.1.113883.4.814",
+      "value": "FD0001234",
+      "period": {
+        "end": "2030-12-31"
+      }
     }
   ],
   "address": [

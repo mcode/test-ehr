@@ -1,0 +1,50 @@
+{
+  "resourceType": "Organization",
+  "id": "org-pharmacy-0111",
+  "name": "PIMS Pharmacy A",
+  "identifier": [
+    {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "1837247346"
+    },
+    {
+      "system": "http://hl7.org/fhir/sid/us-ncpdp",
+      "value": "838283882"
+    },
+    {
+      "system": "urn:oid:2.16.840.1.113883.4.814",
+      "value": "FP0000111",
+      "period": {
+        "end": "2030-12-31"
+      }
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "617-555-0111"
+    },
+    {
+      "system": "fax",
+      "value": "617-555-0112"
+    }
+  ],
+  "address": [
+    {
+      "use": "work",
+      "type": "physical",
+      "line": [
+        "123 Main Street"
+      ],
+      "city": "Boston",
+      "state": "MA",
+      "postalCode": "02134",
+      "country": "US"
+    }
+  ],
+  "type": [
+    {
+      "text": "Community/Retail Pharmacy"
+    }
+  ]
+}
