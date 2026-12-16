@@ -4,13 +4,12 @@
 trap "kill $LOAD_DATA_PID $CONTINUOUS_BUILD_PID $SERVER_PID; gradle --stop; exit" INT
 
 # Set environment variables
-BUILD_PROJECT_CACHE=/tmp/test-ehr-gradle-project-cache/build
 RUN_PROJECT_CACHE=/tmp/test-ehr-gradle-project-cache/run
 LOAD_DATA_PROJECT_CACHE=/tmp/test-ehr-gradle-project-cache/load-data
 
 mkdir -p logs
 # Reset log file content for new application boot
-echo "*** Logs for 'gradle installBootDist --continuous' ***" > ./logs/builder.log
+echo "*** Logs for 'gradle build --continuous' ***" > ./logs/builder.log
 echo "*** Logs for 'gradle bootRun' ***" > ./logs/runner.log
 
 # Print that the application is starting in watch mode
@@ -40,9 +39,9 @@ do
 
 done ) & LOAD_DATA_PID=$!
 
-# Start the continious build listener process
+# Gradle continuous builds require file-system watching and the default project cache.
 echo "starting continuous build listener..."
-( gradle --project-cache-dir "$BUILD_PROJECT_CACHE" build --continuous | tee ./logs/builder.log ) & CONTINUOUS_BUILD_PID=$!
+( gradle build --continuous 2>&1 | tee ./logs/builder.log ) & CONTINUOUS_BUILD_PID=$!
 
 # Start server process once initial build finishes  
 ( while ! grep -m1 'BUILD SUCCESSFUL' < ./logs/builder.log; do
