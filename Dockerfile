@@ -17,7 +17,9 @@ RUN --mount=type=secret,id=apt_ca,target=/etc/ssl/certs/ca-certificates.crt,mode
     && rm -rf /var/lib/apt/lists/*
 # The base uses these tools to verify its Java archive during construction.
 # Keep gpgv for APT signature verification.
-RUN apt-get purge -y dirmngr gnupg gnupg-utils gpg gpg-agent gpgconf gpgsm keyboxd
+# Wget handles the runtime metadata probe. Drop curl and its unused libraries.
+RUN apt-get purge -y --auto-remove \
+    curl libcurl4t64 dirmngr gnupg gnupg-utils gpg gpg-agent gpgconf gpgsm keyboxd
 
 WORKDIR /test-ehr
 COPY --from=build /test-ehr/build/libs/test-ehr.war ./
@@ -25,5 +27,5 @@ COPY dockerRunnerProd.sh ./
 COPY fhirResourcesToLoad ./fhirResourcesToLoad
 
 EXPOSE 8080
-HEALTHCHECK --interval=45s --start-period=60s --timeout=10m --retries=10 CMD curl --fail http://localhost:8080/test-ehr/r4/metadata || exit 1
+HEALTHCHECK --interval=45s --start-period=60s --timeout=10m --retries=10 CMD ["wget", "--quiet", "--tries=1", "--max-redirect=0", "--output-document=/dev/null", "http://localhost:8080/test-ehr/r4/metadata"]
 CMD ["./dockerRunnerProd.sh"]
