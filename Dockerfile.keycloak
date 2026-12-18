@@ -1,5 +1,9 @@
 ARG KEYCLOAK_REGISTRY=artifacts.mitre.org/docker
 ARG KEYCLOAK_BASE=${KEYCLOAK_REGISTRY}/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
 FROM ${KEYCLOAK_BASE}
+# Preserve the library path indexed by the bundled Quarkus distribution.
+ADD --checksum=sha256:9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881 --chmod=0644 \
+    https://github.com/pgjdbc/pgjdbc/releases/download/REL42.7.15/postgresql-42.7.15.jar \
+    /opt/keycloak/lib/lib/main/org.postgresql.postgresql-42.7.14.jar
 HEALTHCHECK --interval=30s --start-period=15s --timeout=10m --retries=10 CMD bash -c 'echo -n > /dev/tcp/127.0.0.1/8080'
 COPY ./src/main/resources/ClientFhirServerRealm.json /opt/keycloak/data/import/ClientFhirServerRealm.json
