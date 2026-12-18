@@ -49,7 +49,7 @@ public class AuthProxy {
   public void getAuth(@RequestParam Map<String, String> reqParamValue, HttpServletResponse httpServletResponse, HttpServletRequest request) throws IOException {
     //
     String params = _parseRedirect(reqParamValue);
-    UriComponentsBuilder forwardUrl = UriComponentsBuilder.fromHttpUrl(environment.getProperty("oauth_authorize"));
+    UriComponentsBuilder forwardUrl = UriComponentsBuilder.fromUriString(environment.getProperty("oauth_authorize"));
     String redirectUrl = forwardUrl.toUriString() + params;
     logger.info("redirectUrl: " + redirectUrl);
     httpServletResponse.setHeader("Location", redirectUrl);
@@ -128,7 +128,7 @@ public class AuthProxy {
     if(!Objects.equals(launch, "standalone")) {
       payloadDAO.updateCode(launch, reqParamValue.get("code"));
     }
-    UriComponentsBuilder forwardUrl = UriComponentsBuilder.fromHttpUrl(reqParamValue.get("redirect_uri")).queryParam("state", reqParamValue.get("state")).queryParam("code", reqParamValue.get("code"));
+    UriComponentsBuilder forwardUrl = UriComponentsBuilder.fromUriString(reqParamValue.get("redirect_uri")).queryParam("state", reqParamValue.get("state")).queryParam("code", reqParamValue.get("code"));
     httpServletResponse.setHeader("Location", forwardUrl.toUriString());
     httpServletResponse.setStatus(302);
 

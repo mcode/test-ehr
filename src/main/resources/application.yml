@@ -1,4 +1,10 @@
 spring:
+  http:
+    converters:
+      preferred-json-mapper: jackson2
+  devtools:
+    livereload:
+      enabled: true
   main:
     allow-circular-references: true
   datasource:

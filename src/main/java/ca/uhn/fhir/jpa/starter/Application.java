@@ -11,11 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchRestClientAutoConfiguration;
-import org.springframework.boot.autoconfigure.quartz.QuartzAutoConfiguration;
-import org.springframework.boot.autoconfigure.thymeleaf.ThymeleafAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.boot.web.servlet.ServletComponentScan;
+import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -29,10 +26,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @ServletComponentScan(basePackageClasses = {JpaRestfulServer.class})
 @SpringBootApplication(
-    exclude = {
-      ElasticsearchRestClientAutoConfiguration.class,
-      ThymeleafAutoConfiguration.class,
-      QuartzAutoConfiguration.class
+    excludeName = {
+      "org.springframework.boot.elasticsearch.autoconfigure.ElasticsearchRestClientAutoConfiguration",
+      "org.springframework.boot.thymeleaf.autoconfigure.ThymeleafAutoConfiguration",
+      "org.springframework.boot.quartz.autoconfigure.QuartzAutoConfiguration"
     })
 @Import({
   SubscriptionSubmitterConfig.class,
