@@ -5,6 +5,8 @@ import ca.uhn.fhir.jpa.subscription.channel.config.SubscriptionChannelConfig;
 import ca.uhn.fhir.jpa.subscription.match.config.SubscriptionProcessorConfig;
 import ca.uhn.fhir.jpa.subscription.match.config.WebsocketDispatcherConfig;
 import ca.uhn.fhir.jpa.subscription.submit.config.SubscriptionSubmitterConfig;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Path;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.AutowireCapableBeanFactory;
 import org.springframework.boot.SpringApplication;
@@ -16,6 +18,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.ServletComponentScan;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Conditional;
 import org.springframework.context.annotation.Import;
@@ -45,7 +48,11 @@ public class Application extends SpringBootServletInitializer {
   public static void main(String[] args) {
 
     System.setProperty("spring.batch.job.enabled", "false");
-    SpringApplication.run(Application.class, args);
+    ConfigurableApplicationContext context = SpringApplication.run(Application.class, args);
+    if (context.getEnvironment().getProperty("test-ehr.load-fixtures", Boolean.class, false)) {
+      int port = context.getEnvironment().getProperty("local.server.port", Integer.class, 8080);
+      FixtureLoader.load(context.getBean(ObjectMapper.class), Path.of("fhirResourcesToLoad"), port);
+    }
 
     //Server is now accessible at eg. http://localhost:8080/fhir/metadata
     //UI is now accessible at http://localhost:8080/

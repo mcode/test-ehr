@@ -1,21 +1,29 @@
-FROM eclipse-temurin:17-jdk-ubi9-minimal
+FROM --platform=$BUILDPLATFORM gradle:8.14.7-jdk17-ubi9 AS gradle
+FROM --platform=$BUILDPLATFORM eclipse-temurin:17.0.21.1_2-jdk-ubi9-minimal AS build
 
-COPY --from=gradle:8.14.7-jdk17-ubi9 /opt/gradle /opt/gradle
-ENV GRADLE_HOME=/opt/gradle
-ENV PATH="${GRADLE_HOME}/bin:${PATH}"
-
+COPY --from=gradle /opt/gradle /opt/gradle
 WORKDIR /test-ehr
 ENV GRADLE_USER_HOME=/tmp/gradle-user-home
-COPY . .
-RUN gradle build
-RUN rm -rf /test-ehr/.gradle /tmp/gradle-user-home \
-    && mkdir -p /test-ehr/.gradle /tmp/gradle-user-home \
-    && chmod 0777 /test-ehr/.gradle /tmp/gradle-user-home
-# Expose port to access the app
+COPY build.gradle settings.gradle ./
+COPY src ./src
+RUN --mount=type=cache,id=test-ehr-gradle,target=/tmp/gradle-user-home,sharing=locked \
+    /opt/gradle/bin/gradle --no-daemon build
+
+FROM eclipse-temurin:17.0.21.1_2-jre-noble
+RUN --mount=type=secret,id=apt_ca,target=/etc/ssl/certs/ca-certificates.crt,mode=0444 \
+    sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources \
+    && apt-get -o APT::Update::Error-Mode=any update \
+    && apt-get install -y --no-install-recommends --only-upgrade login passwd dpkg perl-base wget \
+    && rm -rf /var/lib/apt/lists/*
+# The base uses these tools to verify its Java archive during construction.
+# Keep gpgv for APT signature verification.
+RUN apt-get purge -y dirmngr gnupg gnupg-utils gpg gpg-agent gpgconf gpgsm keyboxd
+
+WORKDIR /test-ehr
+COPY --from=build /test-ehr/build/libs/test-ehr.war ./
+COPY dockerRunnerProd.sh ./
+COPY fhirResourcesToLoad ./fhirResourcesToLoad
+
 EXPOSE 8080
-
-#HealthCheck 
 HEALTHCHECK --interval=45s --start-period=60s --timeout=10m --retries=10 CMD curl --fail http://localhost:8080/test-ehr/r4/metadata || exit 1
-
-# Command to run our app
-CMD ./dockerRunnerProd.sh
+CMD ["./dockerRunnerProd.sh"]
