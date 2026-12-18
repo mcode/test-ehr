@@ -56,7 +56,7 @@ jobs:
         with:
           context: .
           file: Dockerfile.keycloak
-          build-args: KEYCLOAK_REGISTRY=docker.io
+          build-args: KEYCLOAK_REGISTRY=quay.io
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
