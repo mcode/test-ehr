@@ -1,60 +1,9 @@
 ARG KEYCLOAK_REGISTRY=artifacts.mitre.org/docker
-ARG KEYCLOAK_BASE=${KEYCLOAK_REGISTRY}/keycloak/keycloak:26.8.4@sha256:787cf57bff6f1b363a17e15bb87e08b9807159c67c22dc643cf794b740157504
-ARG KEYCLOAK_SOURCE_STAGE=official-image
-
-FROM ${KEYCLOAK_BASE} AS official-image
-
-FROM --platform=$BUILDPLATFORM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS release-distribution
-RUN --mount=type=bind,from=keycloak-local,target=/local \
-    cd /local \
-    && echo '2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd  keycloak-26.8.4.tar.gz' | sha256sum -c - \
-    && mkdir -p /opt/keycloak/data \
-    && tar -xzf keycloak-26.8.4.tar.gz --strip-components=1 -C /opt/keycloak \
-    && chmod -R g+rwX /opt/keycloak
-
-FROM ${KEYCLOAK_SOURCE_STAGE} AS upstream
+ARG KEYCLOAK_BASE=${KEYCLOAK_REGISTRY}/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222
+FROM ${KEYCLOAK_BASE}
 # Preserve the library path indexed by the bundled Quarkus distribution.
 ADD --checksum=sha256:9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881 --chmod=0644 \
     https://github.com/pgjdbc/pgjdbc/releases/download/REL42.7.15/postgresql-42.7.15.jar \
     /opt/keycloak/lib/lib/main/org.postgresql.postgresql-42.7.14.jar
-# OpenTelemetry 1.67.0 fixes CVE-2026-118259. Port the exporter API changes
-# required by Keycloak's bundled Quarkus so tracing continues to work.
-FROM --platform=$BUILDPLATFORM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS telemetry
-RUN --mount=type=secret,id=build_ca,target=/etc/ssl/certs/ca-certificates.crt,mode=0444 \
-    apk add --no-cache openjdk21-jdk patch
-COPY --from=upstream /opt/keycloak/lib/ /upstream/
-COPY docker/keycloak/otel-artifacts.txt docker/keycloak/patch-telemetry.sh docker/keycloak/quarkus-otel-exporters.patch /build/
-RUN --mount=type=secret,id=build_ca,target=/etc/ssl/certs/ca-certificates.crt,mode=0444 \
-    sh /build/patch-telemetry.sh
-
-FROM upstream AS standard
-COPY --from=telemetry --chmod=0644 /otel/ /opt/keycloak/lib/lib/main/
 HEALTHCHECK --interval=30s --start-period=15s --timeout=10m --retries=10 CMD bash -c 'echo -n > /dev/tcp/127.0.0.1/8080'
 COPY ./src/main/resources/ClientFhirServerRealm.json /opt/keycloak/data/import/ClientFhirServerRealm.json
-
-# Build this runtime with --target local-hardened and the keycloak-local named context.
-FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS local-runtime
-RUN --mount=type=secret,id=build_ca,target=/etc/ssl/certs/ca-certificates.crt,mode=0444 \
-    apk add --no-cache --upgrade bash openjdk21-jre-headless busybox busybox-binsh ssl_client \
-    && adduser -D -u 1000 -G root -h /opt/keycloak -s /sbin/nologin keycloak
-COPY --from=standard --chown=1000:0 /opt/keycloak /opt/keycloak
-# Use the Quarkus application model built from 26.8.4 with LatencyUtils excluded.
-RUN --mount=type=bind,from=keycloak-local,target=/local \
-    cd /local \
-    && sha256sum -c SHA256SUMS \
-    && rm -rf /opt/keycloak/lib/app /opt/keycloak/lib/quarkus /opt/keycloak/lib/quarkus-run.jar \
-    && rm /opt/keycloak/lib/lib/main/org.latencyutils.LatencyUtils-2.0.3.jar \
-    && cp -R model/. /opt/keycloak/lib/ \
-    && cp consoles/*.jar /opt/keycloak/lib/lib/main/ \
-    && chown -R 1000:0 /opt/keycloak/lib/app /opt/keycloak/lib/quarkus /opt/keycloak/lib/quarkus-run.jar \
-        /opt/keycloak/lib/lib/deployment/appmodel.dat /opt/keycloak/lib/lib/deployment/deployment-class-path.dat
-
-FROM scratch AS local-hardened
-COPY --from=local-runtime / /
-ENV LANG=en_US.UTF-8 KC_RUN_IN_CONTAINER=true JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-USER 1000
-EXPOSE 8080 8443 9000
-HEALTHCHECK --interval=30s --start-period=15s --timeout=10m --retries=10 CMD bash -c 'echo -n > /dev/tcp/127.0.0.1/8080'
-ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
-
-FROM standard AS production
